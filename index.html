@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finding Uncertainty Communicator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#fdfcf8;--bg2:#f3f1ea;--bg3:#e8e5da;
+    --ink:#1c1b16;--ink2:#514e40;--ink3:#908d7c;
+    --b1:rgba(28,27,22,0.09);--b2:rgba(28,27,22,0.17);
+    --know:#1a5c38;--know-bg:#e8f6ee;--know-border:#a3d9b8;
+    --dontknow:#1a3a5c;--dontknow-bg:#e8f0f8;--dontknow-border:#a3bdd9;
+    --tofind:#5c3a1a;--tofind-bg:#f8f0e8;--tofind-border:#d9bda3;
+    --rm:8px;--rl:14px;
+  }
+  body{font-family:'Lato',sans-serif;background:var(--bg3);color:var(--ink);min-height:100vh;padding:2rem 1rem}
+  .page{max-width:800px;margin:0 auto;background:var(--bg);border-radius:var(--rl);border:1px solid var(--b1);overflow:hidden}
+  .header{padding:2rem;border-bottom:1px solid var(--b1)}
+  .header h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:400;letter-spacing:-.01em;margin-bottom:6px}
+  .header p{font-size:13px;color:var(--ink3);line-height:1.6}
+  .body{padding:2rem}
+  .sl{font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  .field{margin-bottom:1.25rem}
+  .field label{display:block;font-size:12px;color:var(--ink2);margin-bottom:6px}
+  textarea{width:100%;padding:12px 14px;border:1px solid var(--b2);border-radius:var(--rm);background:var(--bg);color:var(--ink);font-family:'Lato',sans-serif;font-size:14px;resize:vertical;min-height:70px;line-height:1.6}
+  textarea:focus{outline:none;border-color:var(--ink)}
+  input[type=number],select{padding:9px 12px;border:1px solid var(--b2);border-radius:var(--rm);background:var(--bg);color:var(--ink);font-size:13px;font-family:'Lato',sans-serif}
+  input[type=number]:focus,select:focus{outline:none;border-color:var(--ink)}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.25rem}
+  @media(max-width:520px){.two-col{grid-template-columns:1fr}}
+  .three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1.5rem}
+  @media(max-width:520px){.three-col{grid-template-columns:1fr}}
+  .divider{height:1px;background:var(--b1);margin:1.5rem 0}
+
+  /* Finding card output */
+  .finding-card{border-radius:var(--rl);border:1px solid var(--b1);overflow:hidden;margin-bottom:1.5rem}
+  .fc-header{padding:12px 16px;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;justify-content:space-between;align-items:center}
+  .fc-title{font-family:'Playfair Display',serif;font-size:14px;font-style:italic;color:var(--ink2)}
+  .strength-pill{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.05em;text-transform:uppercase}
+
+  .zone{padding:14px 16px;border-bottom:1px solid var(--b1)}
+  .zone:last-child{border-bottom:none}
+  .zone-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .zone-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+  .zone-label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .zone-body{font-size:13px;line-height:1.7;color:var(--ink2)}
+  .zone-body strong{color:var(--ink);font-weight:700}
+
+  .zone-know{background:var(--know-bg)}
+  .zone-know .zone-icon{background:var(--know);color:#fff}
+  .zone-know .zone-label{color:var(--know)}
+
+  .zone-dontknow{background:var(--dontknow-bg)}
+  .zone-dontknow .zone-icon{background:var(--dontknow);color:#fff}
+  .zone-dontknow .zone-label{color:var(--dontknow)}
+
+  .zone-tofind{background:var(--tofind-bg)}
+  .zone-tofind .zone-icon{background:var(--tofind);color:#fff}
+  .zone-tofind .zone-label{color:var(--tofind)}
+
+  .ci-row{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,0.07)}
+  .ci-label{font-size:11px;color:var(--ink3);min-width:90px}
+  .ci-bar-bg{flex:1;height:8px;background:rgba(0,0,0,0.08);border-radius:4px;position:relative}
+  .ci-bar-fill{height:8px;border-radius:4px;position:absolute;opacity:.35}
+  .ci-bar-pt{width:2px;height:12px;position:absolute;top:-2px;border-radius:1px}
+  .ci-nums{font-size:12px;font-weight:700;min-width:90px;text-align:right}
+
+  .report-box{border:1px solid var(--b1);border-radius:var(--rl);overflow:hidden}
+  .report-head{padding:10px 16px;background:var(--bg2);display:flex;justify-content:space-between;align-items:center}
+  .report-head span{font-size:10px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+  .copy-btn{font-size:11px;padding:3px 8px;border:1px solid var(--b2);border-radius:var(--rm);background:transparent;color:var(--ink3);cursor:pointer}
+  .copy-btn:hover{color:var(--ink);background:var(--bg3)}
+  .report-body{padding:16px;font-size:13px;line-height:1.8;color:var(--ink2)}
+  .note{font-size:11px;color:var(--ink3);line-height:1.6;margin-top:1rem;padding:10px 12px;background:var(--bg2);border-radius:var(--rm)}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>What does this finding mean?</h1>
+    <p>Structures qualitative findings into three zones — what we know, what we don't, and what it would take to know more. Based on Sauro &amp; Lewis (2016) uncertainty communication principles.</p>
+  </div>
+  <div class="body">
+    <div class="sl">Finding</div>
+    <div class="field">
+      <label>Describe the finding</label>
+      <textarea id="finding" placeholder="e.g. Users expected to find the account settings in the top navigation bar, but the feature was located in a dropdown menu…" oninput="render()"></textarea>
+    </div>
+
+    <div class="two-col">
+      <div class="field">
+        <label>Participants who showed it (s)</label>
+        <input type="number" id="s" value="4" min="0" oninput="render()" style="width:100%">
+      </div>
+      <div class="field">
+        <label>Total participants (n)</label>
+        <input type="number" id="n" value="7" min="1" oninput="render()" style="width:100%">
+      </div>
+    </div>
+
+    <div class="three-col">
+      <div class="field">
+        <label>How observed</label>
+        <select id="observed" onchange="render()" style="width:100%">
+          <option value="behaviour">Direct behaviour</option>
+          <option value="mixed" selected>Behaviour + self-report</option>
+          <option value="selfreport">Self-report only</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Study type</label>
+        <select id="studytype" onchange="render()" style="width:100%">
+          <option value="formative" selected>Formative usability</option>
+          <option value="summative">Summative / benchmark</option>
+          <option value="diary">Diary / longitudinal</option>
+          <option value="survey">Survey</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Replicated before?</label>
+        <select id="replicated" onchange="render()" style="width:100%">
+          <option value="yes">Yes</option>
+          <option value="partial">Partially</option>
+          <option value="no" selected>No — first time</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="sl">Finding card</div>
+    <div class="finding-card" id="finding-card">
+      <div class="fc-header">
+        <div class="fc-title" id="fc-title">Finding will appear here</div>
+        <span class="strength-pill" id="strength-pill" style="background:#eee;color:#888">—</span>
+      </div>
+      <div class="zone zone-know">
+        <div class="zone-head"><div class="zone-icon">✓</div><div class="zone-label">What we know</div></div>
+        <div class="zone-body" id="zone-know">—</div>
+        <div class="ci-row">
+          <div class="ci-label">Affected users</div>
+          <div class="ci-bar-bg"><div class="ci-bar-fill" id="ci-fill" style="background:var(--know)"></div><div class="ci-bar-pt" id="ci-pt" style="background:var(--know)"></div></div>
+          <div class="ci-nums" id="ci-nums">—</div>
+        </div>
+      </div>
+      <div class="zone zone-dontknow">
+        <div class="zone-head"><div class="zone-icon">?</div><div class="zone-label">What we don't know</div></div>
+        <div class="zone-body" id="zone-dontknow">—</div>
+      </div>
+      <div class="zone zone-tofind">
+        <div class="zone-head"><div class="zone-icon">→</div><div class="zone-label">What it would take to know more</div></div>
+        <div class="zone-body" id="zone-tofind">—</div>
+      </div>
+    </div>
+
+    <div class="sl">Report-ready paragraph</div>
+    <div class="report-box">
+      <div class="report-head"><span>Copy into report or slide</span><button class="copy-btn" onclick="copyReport()">copy</button></div>
+      <div class="report-body" id="report-body">Fill in the finding details above.</div>
+    </div>
+    <div class="note">Method: adjusted-Wald CI (Sauro &amp; Lewis 2016). LaPlace correction for 0% / 100% outcomes. Three-zone structure based on Sauro's principle that "statistics guide judgment — flag uncertainty explicitly, don't suppress it."</div>
+  </div>
+</div>
+<script>
+function adjWald(s,n,c=0.95){
+  const zv={0.90:1.645,0.95:1.96,0.99:2.576}[c]||1.96;
+  const nt=n+zv*zv,pt=(s+zv*zv/2)/nt,me=zv*Math.sqrt(pt*(1-pt)/nt);
+  return{low:Math.max(0,pt-me),high:Math.min(1,pt+me)};
+}
+function laplace(s,n){const p=(s+1)/(n+2);return{low:p,high:p};}
+function pct(v){return(v*100).toFixed(0)+'%'}
+function nFor(target,p){
+  const zv=1.96,nt=zv*zv,pt=0.5,me=zv*Math.sqrt(pt*(1-pt)/nt);
+  // For ±target pp margin
+  return Math.ceil(1.96*1.96*0.25/(target*target));
+}
+
+function render(){
+  const s=Math.max(0,parseInt(document.getElementById('s').value)||0);
+  const n=Math.max(1,parseInt(document.getElementById('n').value)||1);
+  const ss=Math.min(s,n);
+  const observed=document.getElementById('observed').value;
+  const studytype=document.getElementById('studytype').value;
+  const replicated=document.getElementById('replicated').value;
+  const finding=document.getElementById('finding').value.trim()||'This finding';
+
+  const rate=ss/n;
+  const ci=(ss===0||ss===n)?laplace(ss,n):adjWald(ss,n,0.95);
+  const ciWidth=ci.high-ci.low;
+  const moe=(ciWidth/2*100).toFixed(0);
+
+  // Strength
+  let strength,pillStyle;
+  if(rate>=0.6&&ciWidth<0.5&&(replicated==='yes'||observed==='behaviour')){strength='confident finding';pillStyle='background:#1a5c38;color:#fff';}
+  else if(rate>=0.4&&ciWidth<0.65){strength='moderate finding';pillStyle='background:#1a3a5c;color:#fff';}
+  else if(rate>=0.2){strength='weak signal';pillStyle='background:#5c3a1a;color:#fff';}
+  else{strength='preliminary';pillStyle='background:#888;color:#fff';}
+
+  document.getElementById('fc-title').textContent=finding.length>80?finding.slice(0,77)+'…':finding||'(no finding entered)';
+  const pill=document.getElementById('strength-pill');
+  pill.textContent=strength;pill.style.cssText=pillStyle;
+
+  // CI bar
+  document.getElementById('ci-fill').style.cssText=`left:${ci.low*100}%;width:${(ci.high-ci.low)*100}%;background:var(--know)`;
+  document.getElementById('ci-pt').style.cssText=`left:calc(${rate*100}% - 1px);background:var(--know)`;
+  document.getElementById('ci-nums').textContent=`${pct(ci.low)}–${pct(ci.high)}`;
+
+  // Evidence quality
+  const evLabel={behaviour:'direct behavioural observation',mixed:'combined observation and self-report',selfreport:'self-report alone'}[observed];
+  const studyLabel={formative:'formative usability study',summative:'summative benchmark study',diary:'diary study',survey:'survey'}[studytype];
+  const repLabel={yes:'confirmed in prior research',partial:'partially supported by prior work',no:'observed for the first time in this study'}[replicated];
+
+  // Zone 1: What we know
+  const knowText=`<strong>${ss} of ${n} participants (${pct(rate)})</strong> showed this pattern via ${evLabel} in a ${studyLabel}. We can be 95% confident that between <strong>${pct(ci.low)} and ${pct(ci.high)}</strong> of the broader user population would experience this. This finding is ${repLabel}.${ciWidth<0.4?' The confidence interval is relatively narrow, supporting a reliable estimate.':' The confidence interval is wide, reflecting uncertainty due to sample size.'}`;
+  document.getElementById('zone-know').innerHTML=knowText;
+
+  // Zone 2: What we don't know
+  const dontKnow=[];
+  if(ciWidth>0.4)dontKnow.push(`We cannot pinpoint the exact prevalence — the ±${moe}pp margin of error means the true rate could be anywhere from ${pct(ci.low)} to ${pct(ci.high)}.`);
+  if(observed==='selfreport')dontKnow.push(`Because this was measured via self-report, we cannot confirm whether the behaviour would occur in real usage conditions.`);
+  if(observed==='mixed')dontKnow.push(`The self-report component means stated behaviour may differ from actual behaviour in the wild.`);
+  if(replicated==='no')dontKnow.push(`This finding has not been seen in prior studies. It may be artefact of this specific prototype, task wording, or sample.`);
+  if(studytype==='formative')dontKnow.push(`Formative studies are diagnostic, not representative. We cannot claim this rate holds for the full user population without a larger summative study.`);
+  if(n<10)dontKnow.push(`At n = ${n}, there is limited power to detect whether this finding is more or less common in different user segments.`);
+  document.getElementById('zone-dontknow').innerHTML=dontKnow.length>0?dontKnow.map(t=>`• ${t}`).join('<br>'):
+    'The available evidence is sufficient to act on this finding with moderate confidence.';
+
+  // Zone 3: What it would take
+  const toFind=[];
+  const nFor10=nFor(0.10,rate);
+  const nFor20=nFor(0.20,rate);
+  if(n<nFor20)toFind.push(`To narrow the CI to ±20pp, run <strong>${nFor20} participants</strong> total (${Math.max(0,nFor20-n)} more).`);
+  if(n<nFor10)toFind.push(`To narrow to ±10pp (benchmark precision), run <strong>${nFor10} participants</strong> total.`);
+  if(replicated==='no')toFind.push(`Seeing this finding in a <strong>second independent study</strong> would substantially increase confidence before recommending a design change.`);
+  if(observed==='selfreport')toFind.push(`Conducting a <strong>session with behavioural observation</strong> (rather than survey/interview) would confirm whether the stated behaviour is real.`);
+  if(studytype==='formative')toFind.push(`A <strong>summative study</strong> with n ≈ ${nFor10} would establish a statistically defensible benchmark rate for this finding.`);
+  document.getElementById('zone-tofind').innerHTML=toFind.length>0?toFind.map(t=>`• ${t}`).join('<br>'):'Current evidence is sufficient to move to design action.';
+
+  // Report
+  const shortFinding=finding.length>0?finding:'This finding';
+  const report=`${shortFinding}\n\nWHAT WE KNOW: ${ss} of ${n} participants (${pct(rate)}) exhibited this pattern via ${evLabel} (${studyLabel}). 95% CI: ${pct(ci.low)}–${pct(ci.high)} of users likely affected. Finding is ${repLabel}.\n\nWHAT WE DON'T KNOW: ${dontKnow.length>0?dontKnow.join(' '):'Evidence is sufficient for moderate confidence.'}\n\nWHAT IT WOULD TAKE TO KNOW MORE: ${toFind.length>0?toFind.map(t=>t.replace(/<strong>|<\/strong>/g,'')).join(' '):'Current evidence supports design action.'}\n\nVerdict: ${strength.toUpperCase()}. ${strength==='confident finding'?'Suitable for direct design recommendations.':strength==='moderate finding'?'Report with a note on confidence limits.':strength==='weak signal'?'Investigate further before committing to design changes.':'Treat as a hypothesis requiring replication.'}`;
+  document.getElementById('report-body').textContent=report;
+}
+function copyReport(){
+  navigator.clipboard.writeText(document.getElementById('report-body').textContent);
+  const b=document.querySelector('.copy-btn');b.textContent='copied!';setTimeout(()=>b.textContent='copy',1500);
+}
+render();
+</script>
+<div class="groundedly-badge">Grounded in <a href="https://groundedly.vercel.app" target="_blank" rel="noopener">Groundedly</a></div>
+<style>.groundedly-badge{text-align:center;padding:1.5rem 1rem 0.5rem;font-size:11px;color:var(--ink3)}.groundedly-badge a{color:var(--know);text-decoration:none;font-weight:500}.groundedly-badge a:hover{text-decoration:underline}</style>
+</body>
+</html>
